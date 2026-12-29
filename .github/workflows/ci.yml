@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: JavaScript 문법 검사
+        run: for file in $(ls public/*.js src/*.js 2>/dev/null); do node --input-type=module --check < "$file"; done
+      - run: npm test
+      - name: 배포 번들 확인
+        run: npx wrangler deploy --dry-run
